@@ -1,0 +1,35 @@
+# brisa-tarefas — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+Não consegui salvar: %s	Could not save: %s
+Itens de volta.	Items are back.
+Lista de volta.	List is back.
+Lista "%s" movida para a lixeira.	List "%s" moved to the trash.
+Escreva o nome da lista.	Type the list name.
+Já existe uma lista com esse nome.	A list with this name already exists.
+Não consegui criar: %s	Could not create: %s
+Não consegui renomear: %s	Could not rename: %s
+Desfazer	Undo
+Minhas listas	My lists
++ Nova lista	+ New list
+Nenhuma lista ainda.	No lists yet.
+Toque em "+ Nova lista" (ex.: Compras, Casa, Trabalho).	Tap "+ New list" (e.g. Groceries, Home, Work).
+vazia	empty
+tudo feito (%d)	all done (%d)
+Renomear	Rename
+Apagar lista	Delete list
+‹ Listas	‹ Lists
+Limpar (%d)	Clear (%d)
+Limpar feitos (%d)	Clear done (%d)
+Novo item…	New item…
+Lista vazia. Escreva um item acima e toque em +.	Empty list. Type an item above and tap +.
+Nova lista	New list
+Renomear lista	Rename list
+Editar item	Edit item
+Texto do item	Item text
+Nome da lista	List name
+Criar	Create
+Apagar item	Delete item
+Tarefas	Tasks
+%d item feito arquivado.	%d done item archived.
+%d itens feitos arquivados.	%d done items archived.
+%d pendente	%d to do
+%d pendentes	%d to do

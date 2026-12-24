@@ -1,0 +1,9 @@
+config BR2_PACKAGE_BRISA_TAREFAS
+	bool "brisa-tarefas"
+	depends on BR2_PACKAGE_XORG7
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXTST
+	select BR2_PACKAGE_XLIB_LIBXI
+	select BR2_PACKAGE_CAIRO
+	help
+	  Brisa Tarefas: listas de tarefas e de compras (todo.txt) (app da loja).
