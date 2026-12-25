@@ -250,10 +250,10 @@ static void fecha_form(void) { form = F_NADA; est_mt.tudo = 0; est_mt.aberto = 0
 static void campo_txt(double x, double y, double w, double h, const char *v, const char *dica, int foco, int id) {
     est_campo(cr, x, y, w, h, 0, NULL);   /* C98: branco afundado na Clássica */
     if (foco) { est_cor(cr, T.destaque, 1); cairo_set_line_width(cr, 2.5); est_ret(cr, x + 1.5, y + 1.5, w - 3, h - 3, 13); cairo_stroke(cr); }
-    if (!v[0] && !foco) { est_cor(cr, T.texto2, 0.8); est_texto(cr, dica, x + 16, y + h / 2 + 6, 16, 0, 0, w - 32); }
+    if (!v[0] && !foco) { est_cor(cr, T.texto2, 0.8); est_rotulo(cr, dica, x + 16, y + h / 2 + 6, w - 32, 16, 0, 0); }
     else {
         if (foco) est_mt_campo(cr, v, NULL, x + 16, y + h / 2 + 6, 17, w - 36, y + 10, h - 20);
-        est_cor(cr, T.texto, 1); double lw = est_texto(cr, v, x + 16, y + h / 2 + 6, 17, 0, 0, w - 36);
+        est_cor(cr, T.texto, 1); EST_TEXTO_RESPONSIVO = 0; double lw = est_texto(cr, v, x + 16, y + h / 2 + 6, 17, 0, 0, w - 36); EST_TEXTO_RESPONSIVO = 1;   /* campo em edição: encolhe, sem "…" */
         if (foco && !est_mt.tudo) { est_cor(cr, T.destaque, 1); cairo_rectangle(cr, x + 18 + lw, y + 11, 2, h - 22); cairo_fill(cr); }
     }
     zona(x, y, w, h, id);
@@ -278,9 +278,9 @@ static void desenha_item(int i, double y, int flutua) {
     check(m + 34, y + h / 2, 19, x->feito);
     double tx0 = m + 66, tw = W - 2 * m - 66 - 62;
     est_cor(cr, x->feito ? T.texto2 : T.texto, x->feito ? 0.75 : 1);
-    double lw = est_texto(cr, x->txt, tx0, y + h / 2 + 6, 17, 0, 0, tw);
+    double lw = est_rotulo(cr, x->txt, tx0, y + h / 2 + 6, tw, 17, 0, 0);
     if (x->feito) { cairo_set_line_width(cr, 1.6); cairo_move_to(cr, tx0, y + h / 2); cairo_line_to(cr, tx0 + lw, y + h / 2); cairo_stroke(cr); }
-    if (x->prio && !x->feito) { est_cor(cr, T.perigo, 1); est_texto(cr, (char[]){x->prio, 0}, tx0 + lw + 10, y + h / 2 + 6, 13, 1, 0, 30); }
+    if (x->prio && !x->feito) { est_cor(cr, T.perigo, 1); est_rotulo(cr, (char[]){x->prio, 0}, tx0 + lw + 10, y + h / 2 + 6, 30, 13, 1, 0); }
     /* alça ≡ */
     double ax = W - m - 32;
     est_cor(cr, T.texto2, 0.7); cairo_set_line_width(cr, 2.4); cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
@@ -296,13 +296,13 @@ static void barra_aviso(double ay, double ah) {
     double m = 10;
     est_cartao(cr, m, ay, W - 2 * m, ah, 0);
     int dz = aviso_desfaz != 0;
-    est_cor(cr, T.texto, 1); est_texto(cr, aviso, m + 16, ay + ah / 2 + 6, 14.5, 0, 0, W - 2 * m - (dz ? 170 : 32));
+    est_cor(cr, T.texto, 1); est_rotulo(cr, aviso, m + 16, ay + ah / 2 + 6, W - 2 * m - (dz ? 170 : 32), 14.5, 0, 0);
     if (dz) { est_pilula(cr, W - m - 150, ay + 5, 140, ah - 10, _("Desfazer"), T.destaque, 1, 15); zona(W - m - 150, ay, 140, ah, Z_DESFAZ); }
 }
 static void desenha_listas(void) {
     double m = 10, bh = 48, y = 8;
     est_cor(cr, T.barra, 1); cairo_rectangle(cr, 0, 0, W, bh + 16); cairo_fill(cr);
-    est_cor(cr, T.barra_txt, 1); est_texto(cr, _("Minhas listas"), m + 8, y + bh / 2 + 7, 19, 1, 0, W - 230);
+    est_cor(cr, T.barra_txt, 1); est_rotulo(cr, _("Minhas listas"), m + 8, y + bh / 2 + 7, W - 230, 19, 1, 0);
     double nw = W < 600 ? 150 : 180;
     est_pilula(cr, W - m - nw, y, nw, bh, _("+ Nova lista"), T.destaque, 0, 15); zona(W - m - nw, y, nw, bh, Z_NOVA_LISTA);
     y = bh + 16 + 8; topo_area = y;
@@ -314,19 +314,19 @@ static void desenha_listas(void) {
     cairo_save(cr); cairo_rectangle(cr, 0, y, W, area); cairo_clip(cr);
     if (!nls) {
         est_cor(cr, T.texto2, 1);
-        est_texto(cr, _("Nenhuma lista ainda."), W / 2.0, y + 60, 17, 1, 1, W - 40);
-        est_texto(cr, _("Toque em \"+ Nova lista\" (ex.: Compras, Casa, Trabalho)."), W / 2.0, y + 88, 14, 0, 1, W - 40);
+        est_rotulo(cr, _("Nenhuma lista ainda."), W / 2.0, y + 60, W - 40, 17, 1, 1);
+        est_rotulo(cr, _("Toque em \"+ Nova lista\" (ex.: Compras, Casa, Trabalho)."), W / 2.0, y + 88, W - 40, 14, 0, 1);
     }
     for (int i = 0; i < nls; i++) {
         double iy = y + i * ih - rol; if (iy + ih < y || iy > y + area) continue;
         Lista *x = &ls[i];
         est_cartao(cr, m, iy, W - 2 * m, ih - 8, 0);
-        est_cor(cr, T.texto, 1); est_texto(cr, x->nome, m + 18, iy + 30, 17.5, 1, 0, W - 2 * m - 200);
+        est_cor(cr, T.texto, 1); est_rotulo(cr, x->nome, m + 18, iy + 30, W - 2 * m - 200, 17.5, 1, 0);
         char c[64];
         if (!x->total) snprintf(c, sizeof c, "%s", _("vazia"));
         else if (x->feitos == x->total) snprintf(c, sizeof c, _("tudo feito (%d)"), x->total);
         else snprintf(c, sizeof c, _n("%d pendente", "%d pendentes", x->total - x->feitos), x->total - x->feitos);
-        est_cor(cr, x->feitos == x->total && x->total ? T.ok : T.texto2, 1); est_texto(cr, c, m + 18, iy + 54, 13.5, 0, 0, W - 2 * m - 200);
+        est_cor(cr, x->feitos == x->total && x->total ? T.ok : T.texto2, 1); est_rotulo(cr, c, m + 18, iy + 54, W - 2 * m - 200, 13.5, 0, 0);
         if (x->total) {   /* barra de progresso */
             double bw = W < 600 ? 90 : 150, bx = W - m - 70 - bw, by = iy + (ih - 8) / 2 - 4;
             est_cor(cr, T.texto2, 0.2); est_ret(cr, bx, by, bw, 8, 4); cairo_fill(cr);
@@ -344,7 +344,7 @@ static void desenha_listas(void) {
         double cw = W - 40 < 480 ? W - 40 : 480, chh = 3 * 66 + 70, cx = (W - cw) / 2, cy = (H - chh) / 2;
         if (cy < 4) cy = 4;
         est_cartao(cr, cx, cy, cw, chh, 0);
-        est_cor(cr, T.texto, 1); est_texto(cr, ls[opc].nome, cx + 20, cy + 38, 18, 1, 0, cw - 40);
+        est_cor(cr, T.texto, 1); est_rotulo(cr, ls[opc].nome, cx + 20, cy + 38, cw - 40, 18, 1, 0);
         double by = cy + 62;
         est_botao(cr, cx + 16, by, cw - 32, 56, _("Renomear"), T.destaque, 16); zona(cx + 16, by, cw - 32, 56, Z_O_RENOMEAR); by += 66;
         est_botao(cr, cx + 16, by, cw - 32, 56, _("Apagar lista"), T.perigo, 16); zona(cx + 16, by, cw - 32, 56, Z_O_APAGAR); by += 66;
@@ -362,7 +362,7 @@ static void desenha_itens(void) {
         lw = W < 600 ? 130 : 200;
         est_pilula(cr, W - m - lw, y, lw, bh, t, T.ok, 0, 14); zona(W - m - lw, y, lw, bh, Z_LIMPAR);
     }
-    est_cor(cr, T.barra_txt, 1); est_texto(cr, aberta, m + vw + 14, y + bh / 2 + 7, 18, 1, 0, W - 2 * m - vw - lw - 28);
+    est_cor(cr, T.barra_txt, 1); est_rotulo(cr, aberta, m + vw + 14, y + bh / 2 + 7, W - 2 * m - vw - lw - 28, 18, 1, 0);
     /* novo item */
     y = bh + 16 + 8;
     double aw = 60, fw = W - 2 * m - aw - 8;
@@ -385,7 +385,7 @@ static void desenha_itens(void) {
     if (rol < 0) rol = 0;
     zona(0, y, W, area, Z_LISTA_AREA); zc0 = y; zc1 = y + area;
     cairo_save(cr); cairo_rectangle(cr, 0, y, W, area); cairo_clip(cr);
-    if (!nit) { est_cor(cr, T.texto2, 1); est_texto(cr, _("Lista vazia. Escreva um item acima e toque em +."), W / 2.0, y + 50, 15, 0, 1, W - 40); }
+    if (!nit) { est_cor(cr, T.texto2, 1); est_rotulo(cr, _("Lista vazia. Escreva um item acima e toque em +."), W / 2.0, y + 50, W - 40, 15, 0, 1); }
     int alvo_arr = -1;
     if (arr >= 0) { alvo_arr = (int)floor((arr_y - arr_off - y + rol + IH / 2) / IH); if (alvo_arr < 0) alvo_arr = 0; if (alvo_arr >= nit) alvo_arr = nit - 1; }
     for (int i = 0, pos = 0; i < nit; i++) {
@@ -405,13 +405,13 @@ static void desenha_form(void) {
     double m = 12, cw = W - 2 * m, cy = 8, nb = form == F_ITEM ? 3 : 2, chh = 44 + 60 + 12 + 58 + 16 + (aviso[0] ? 26 : 0);
     est_cartao(cr, m, cy, cw, chh, 0);
     const char *tit = form == F_NOVA_LISTA ? _("Nova lista") : form == F_RENOMEAR ? _("Renomear lista") : _("Editar item");
-    est_cor(cr, T.texto, 1); est_texto(cr, tit, m + 18, cy + 30, 17, 1, 0, cw - 36);
+    est_cor(cr, T.texto, 1); est_rotulo(cr, tit, m + 18, cy + 30, cw - 36, 17, 1, 0);
     campo_txt(m + 14, cy + 44, cw - 28, 58, campo, form == F_ITEM ? _("Texto do item") : _("Nome da lista"), 1, Z_F_CAMPO);
     double by = cy + 44 + 60 + 12, bw = (cw - 28 - (nb - 1) * 10) / nb, bx = m + 14;
     est_botao(cr, bx, by, bw, 54, form == F_NOVA_LISTA ? _("Criar") : _("Salvar"), T.ok, 16); zona(bx, by, bw, 54, Z_F_SALVAR); bx += bw + 10;
     if (form == F_ITEM) { est_botao(cr, bx, by, bw, 54, _("Apagar item"), T.perigo, 15); zona(bx, by, bw, 54, Z_F_APAGAR); bx += bw + 10; }
     est_botao(cr, bx, by, bw, 54, _("Cancelar"), T.texto2, 16); zona(bx, by, bw, 54, Z_F_CANCELAR);
-    if (aviso[0]) { est_cor(cr, T.perigo, 1); est_texto(cr, aviso, m + 18, by + 54 + 20, 13.5, 1, 0, cw - 36); }
+    if (aviso[0]) { est_cor(cr, T.perigo, 1); est_rotulo(cr, aviso, m + 18, by + 54 + 20, cw - 36, 13.5, 1, 0); }
 }
 static void publica(void) {
     if (!tu_estado_abre("TAREFAS_ESTADO")) return;
@@ -504,6 +504,7 @@ static void tecla(XKeyEvent *k) {
 /* ---------------------------------------------------------------- principal */
 static void ao_sinal(int s) { (void)s; sair = 1; }
 int main(int argc, char **argv) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (docs/36 §18): est_texto/est_botao/est_pilula com limite → curta, piso 0,85×, "…" */
     (void)argc; (void)argv;
     const char *e = getenv("TAREFAS_DIR");
     snprintf(DIRT, sizeof DIRT, "%s", e && *e ? e : "/root/Tarefas");
